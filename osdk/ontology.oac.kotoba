@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-resource-planner
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.itonamiresourceplanner.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-resource-planner")
+  (:iri-base "https://itonami.cloud/ns/itonami-resource-planner#")
+
+  (class :itonami-resource-planner/WorkloadRequest
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-resource-planner/DomainGovernedArtifact])
+    (:primary-key :itonami-resource-planner/entityId)
+    (:required [:itonami-resource-planner/entityId :itonami-resource-planner/requestTitle :itonami-resource-planner/requestedCpuCores :itonami-resource-planner/requestedMemoryGiB :itonami-resource-planner/requestedStorageGiB :itonami-resource-planner/priorityTier :itonami-resource-planner/submittedAt])
+    (:invariant "A WorkloadRequest may transition from pending to approved or rejected exactly once; approved requests must have a linked ProvisioningRun bef")
+    (:meaning "Governs the state transitions of a workload request from submission through approval or rejection."))
+
+  (class :itonami-resource-planner/ComputeCluster
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-resource-planner/DomainGovernedArtifact])
+    (:primary-key :itonami-resource-planner/entityId)
+    (:required [:itonami-resource-planner/entityId :itonami-resource-planner/clusterName :itonami-resource-planner/regionCode :itonami-resource-planner/totalCpuCores :itonami-resource-planner/totalMemoryGiB :itonami-resource-planner/allocatedCpuCores :itonami-resource-planner/allocatedMemoryGiB])
+    (:invariant "For any ComputeCluster, allocatedCpuCores <= totalCpuCores AND allocatedMemoryGiB <= totalMemoryGiB at all times.")
+    (:meaning "Ensures that allocated resources never exceed the total capacity of a compute cluster."))
+
+  (class :itonami-resource-planner/CapacityForecast
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-resource-planner/DomainGovernedArtifact])
+    (:primary-key :itonami-resource-planner/entityId)
+    (:required [:itonami-resource-planner/entityId :itonami-resource-planner/forecastHorizon :itonami-resource-planner/predictedDemandCpuCores :itonami-resource-planner/predictedDemandMemoryGiB :itonami-resource-planner/supplyGapRatio :itonami-resource-planner/confidenceScore :itonami-resource-planner/generatedAt])
+    (:invariant "An approved WorkloadRequest must satisfy requestedCpuCores <= maxCpuCoresPerRequest AND requestedMemoryGiB <= maxMemoryGiBPerRequest of its")
+    (:meaning "Validates that every approved workload request conforms to the active ResourcePolicy constraints."))
+
+  (class :itonami-resource-planner/CostAllocationRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-resource-planner/DomainGovernedArtifact])
+    (:primary-key :itonami-resource-planner/entityId)
+    (:required [:itonami-resource-planner/entityId :itonami-resource-planner/costCenterCode :itonami-resource-planner/allocatedCostUsd :itonami-resource-planner/billingPeriod :itonami-resource-planner/isOverBudget :itonami-resource-planner/recordedAt])
+    (:invariant "A CostAllocationRecord with isOverBudget=true must have a corresponding review action logged before the next billing period closes.")
+    (:meaning "Enforces budget discipline by flagging cost records that exceed allocated thresholds."))
+
+  (class :itonami-resource-planner/ResourcePolicy
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-resource-planner/DomainGovernedArtifact])
+    (:primary-key :itonami-resource-planner/entityId)
+    (:required [:itonami-resource-planner/entityId :itonami-resource-planner/policyName :itonami-resource-planner/maxCpuCoresPerRequest :itonami-resource-planner/maxMemoryGiBperRequest :itonami-resource-planner/autoApprovalThreshold :itonami-resource-planner/isActive :itonami-resource-planner/effectiveFrom])
+    (:invariant "A CapacityForecast linked to a ComputeCluster must have a generatedAt timestamp within 7 days of the current provisioning decision.")
+    (:meaning "Guarantees that capacity forecasts used for planning decisions are not stale."))
+
+  (class :itonami-resource-planner/ProvisioningRun
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-resource-planner/DomainGovernedArtifact])
+    (:primary-key :itonami-resource-planner/entityId)
+    (:required [:itonami-resource-planner/entityId :itonami-resource-planner/runStatus :itonami-resource-planner/startedAt :itonami-resource-planner/completedAt :itonami-resource-planner/durationSeconds :itonami-resource-planner/isSuccessful])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An execution record of a resource provisioning operation that allocates compute resources to a workload request."))
+
+  (relation :itonami-resource-planner/workloadAssignedToCluster
+    (:from :itonami-resource-planner/WorkloadRequest)
+    (:to :itonami-resource-planner/ComputeCluster)
+    (:foreign-key :itonami-resource-planner/entityId))
+
+  (relation :itonami-resource-planner/forecastCoversCluster
+    (:from :itonami-resource-planner/CapacityForecast)
+    (:to :itonami-resource-planner/ComputeCluster)
+    (:foreign-key :itonami-resource-planner/entityId))
+
+  (relation :itonami-resource-planner/costRecordForWorkload
+    (:from :itonami-resource-planner/CostAllocationRecord)
+    (:to :itonami-resource-planner/WorkloadRequest)
+    (:foreign-key :itonami-resource-planner/entityId))
+
+  (relation :itonami-resource-planner/policyGovernsWorkload
+    (:from :itonami-resource-planner/ResourcePolicy)
+    (:to :itonami-resource-planner/WorkloadRequest)
+    (:foreign-key :itonami-resource-planner/entityId))
+
+  (relation :itonami-resource-planner/provisioningRunForRequest
+    (:from :itonami-resource-planner/ProvisioningRun)
+    (:to :itonami-resource-planner/WorkloadRequest)
+    (:foreign-key :itonami-resource-planner/entityId))
+
+  (action :itonami-resource-planner/approve-workload-request
+    (:target :itonami-resource-planner/WorkloadRequest)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Approves a pending workload request, setting isApproved to true and triggering downstream provisioning."))
+
+  (action :itonami-resource-planner/reject-workload-request
+    (:target :itonami-resource-planner/WorkloadRequest)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Rejects a pending workload request with an optional reason, preventing resource allocation."))
+
+  (action :itonami-resource-planner/generate-capacity-forecast
+    (:target :itonami-resource-planner/CapacityForecast)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new capacity forecast record based on historical demand patterns and current cluster utilization."))
+
+  (action :itonami-resource-planner/update-cluster-allocation
+    (:target :itonami-resource-planner/ComputeCluster)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Updates the allocated CPU and memory figures on a compute cluster after a provisioning event."))
+
+  (action :itonami-resource-planner/flag-overbudget-cost
+    (:target :itonami-resource-planner/CostAllocationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a cost allocation record as overbudget when it exceeds the configured threshold."))
+
+  (action :itonami-resource-planner/deactivate-resource-policy
+    (:target :itonami-resource-planner/ResourcePolicy)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Deactivates an active resource policy, halting automated approval and quota enforcement."))
+
+)
