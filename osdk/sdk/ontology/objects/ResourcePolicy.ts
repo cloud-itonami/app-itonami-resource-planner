@@ -17,31 +17,39 @@ import type {
 
 export namespace ResourcePolicy {
   export type PropertyKeys =
-    | 'autoApprovalThreshold'
+    | 'budgetCeilingUsd'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'effectiveFrom'
+    | 'effectiveTimestamp'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
-    | 'maxCpuCoresPerRequest'
-    | 'maxMemoryGiBperRequest'
+    | 'maxNodesPerRequest'
+    | 'ontologyVerificationState'
     | 'policyName'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governedWorkloads: WorkloadRequest.ObjectSet;
+    readonly governedWorkloadRequests: WorkloadRequest.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AutoApprovalThreshold'
+     *   display name: 'BudgetCeilingUsd'
      */
-    readonly autoApprovalThreshold: $PropType['double'] | undefined;
+    readonly budgetCeilingUsd: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -51,9 +59,9 @@ export namespace ResourcePolicy {
     /**
      *   property status: active
      *
-     *   display name: 'EffectiveFrom'
+     *   display name: 'EffectiveTimestamp'
      */
-    readonly effectiveFrom: $PropType['timestamp'] | undefined;
+    readonly effectiveTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -87,21 +95,27 @@ export namespace ResourcePolicy {
     /**
      *   property status: active
      *
-     *   display name: 'MaxCpuCoresPerRequest'
+     *   display name: 'MaxNodesPerRequest'
      */
-    readonly maxCpuCoresPerRequest: $PropType['integer'] | undefined;
+    readonly maxNodesPerRequest: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MaxMemoryGiBperRequest'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly maxMemoryGiBperRequest: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'PolicyName'
      */
     readonly policyName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +158,7 @@ export interface ResourcePolicy extends $ObjectTypeDefinition {
     strictProps: ResourcePolicy.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ResourcePolicy';
-    description: 'A governance policy defining allocation rules, quotas, and constraints for resource provisioning.';
+    description: 'A governance policy that constrains resource allocation, budget thresholds, and egress permissions.';
     displayName: 'Resource Policy';
     icon: {
       type: 'blueprint';
@@ -153,13 +167,13 @@ export interface ResourcePolicy extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governedWorkloads: $ObjectMetadata.Link<WorkloadRequest, true>;
+      governedWorkloadRequests: $ObjectMetadata.Link<WorkloadRequest, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -168,9 +182,15 @@ export interface ResourcePolicy extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AutoApprovalThreshold'
+       *   display name: 'BudgetCeilingUsd'
        */
-      autoApprovalThreshold: $PropertyDef<'double', 'nullable', 'single'>;
+      budgetCeilingUsd: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -180,9 +200,9 @@ export interface ResourcePolicy extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EffectiveFrom'
+       *   display name: 'EffectiveTimestamp'
        */
-      effectiveFrom: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      effectiveTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,21 +236,27 @@ export interface ResourcePolicy extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MaxCpuCoresPerRequest'
+       *   display name: 'MaxNodesPerRequest'
        */
-      maxCpuCoresPerRequest: $PropertyDef<'integer', 'nullable', 'single'>;
+      maxNodesPerRequest: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MaxMemoryGiBperRequest'
+       *   display name: 'OntologyVerificationState'
        */
-      maxMemoryGiBperRequest: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'PolicyName'
        */
       policyName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

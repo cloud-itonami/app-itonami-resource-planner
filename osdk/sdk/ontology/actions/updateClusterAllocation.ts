@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace updateClusterAllocation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    allocatedCpuCores: {
-      displayName: 'AllocatedCpuCores';
+    allocatedNodes: {
+      displayName: 'AllocatedNodes';
       multiplicity: false;
       nullable: true;
       type: 'integer';
     };
-    allocatedMemoryGiB: {
-      displayName: 'AllocatedMemoryGiB';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
     clusterName: {
       displayName: 'ClusterName';
@@ -59,23 +59,35 @@ export namespace updateClusterAllocation {
       nullable: false;
       type: 'string';
     };
+    lastProvisioningTimestamp: {
+      displayName: 'LastProvisioningTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     regionCode: {
       displayName: 'RegionCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    totalCpuCores: {
-      displayName: 'TotalCpuCores';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    totalCapacityNodes: {
+      displayName: 'TotalCapacityNodes';
       multiplicity: false;
       nullable: false;
       type: 'integer';
-    };
-    totalMemoryGiB: {
-      displayName: 'TotalMemoryGiB';
-      multiplicity: false;
-      nullable: true;
-      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,12 +104,12 @@ export namespace updateClusterAllocation {
   };
 
   /**
-   * Updates the allocated CPU and memory figures on a compute cluster after a provisioning event.
+   * Updates the allocated node count on a compute cluster to reflect current provisioning state.
    */
   export interface Params {
-    readonly allocatedCpuCores?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly allocatedNodes?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly allocatedMemoryGiB?: ActionParam.PrimitiveType<'double'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly clusterName: ActionParam.PrimitiveType<'string'>;
 
@@ -111,11 +123,15 @@ export namespace updateClusterAllocation {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly lastProvisioningTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly regionCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly totalCpuCores: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly totalMemoryGiB?: ActionParam.PrimitiveType<'double'> | null;
+    readonly totalCapacityNodes: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace updateClusterAllocation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Updates the allocated CPU and memory figures on a compute cluster after a provisioning event.
+     * Updates the allocated node count on a compute cluster to reflect current provisioning state.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: updateClusterAllocation.Params,
@@ -140,30 +156,32 @@ export namespace updateClusterAllocation {
 }
 
 /**
- * Updates the allocated CPU and memory figures on a compute cluster after a provisioning event.
+ * Updates the allocated node count on a compute cluster to reflect current provisioning state.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [allocatedCpuCores]
- * @param {ActionParam.PrimitiveType<"double">} [allocatedMemoryGiB]
+ * @param {ActionParam.PrimitiveType<"integer">} [allocatedNodes]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} clusterName
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastProvisioningTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} regionCode
- * @param {ActionParam.PrimitiveType<"integer">} totalCpuCores
- * @param {ActionParam.PrimitiveType<"double">} [totalMemoryGiB]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} totalCapacityNodes
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface updateClusterAllocation extends ActionDefinition<updateClusterAllocation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'updateClusterAllocation';
-    description: 'Updates the allocated CPU and memory figures on a compute cluster after a provisioning event.';
+    description: 'Updates the allocated node count on a compute cluster to reflect current provisioning state.';
     displayName: 'Update Cluster Allocation';
     modifiedEntities: {
       ComputeCluster: {

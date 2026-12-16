@@ -2,9 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ComputeCluster } from './ComputeCluster.js';
-import type { CostAllocationRecord } from './CostAllocationRecord.js';
-import type { ResourcePolicy } from './ResourcePolicy.js';
 import type { ProvisioningRun } from './ProvisioningRun.js';
+import type { ResourcePolicy } from './ResourcePolicy.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,28 +19,35 @@ import type {
 
 export namespace WorkloadRequest {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
+    | 'estimatedCostUsd'
     | 'executionMode'
     | 'governanceStatus'
-    | 'priorityTier'
-    | 'requestedCpuCores'
-    | 'requestedMemoryGiB'
-    | 'requestedStorageGiB'
-    | 'requestTitle'
-    | 'submittedAt'
+    | 'isApproved'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'requestedNodeCount'
+    | 'requesterTeam'
+    | 'submittedTimestamp'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly assignedWorkloads: ComputeCluster.ObjectSet;
-    readonly governingPolicy: $SingleLinkAccessor<ResourcePolicy>;
-    readonly sourceRequest: $SingleLinkAccessor<ProvisioningRun>;
-    readonly workload: $SingleLinkAccessor<CostAllocationRecord>;
+    readonly governingResourcePolicy: $SingleLinkAccessor<ResourcePolicy>;
+    readonly hostingCluster: $SingleLinkAccessor<ComputeCluster>;
+    readonly provisioningRuns: ProvisioningRun.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -63,6 +69,12 @@ export namespace WorkloadRequest {
     /**
      *   property status: active
      *
+     *   display name: 'EstimatedCostUsd'
+     */
+    readonly estimatedCostUsd: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -75,39 +87,39 @@ export namespace WorkloadRequest {
     /**
      *   property status: active
      *
-     *   display name: 'PriorityTier'
+     *   display name: 'IsApproved'
      */
-    readonly priorityTier: $PropType['string'] | undefined;
+    readonly isApproved: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequestedCpuCores'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly requestedCpuCores: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequestedMemoryGiB'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly requestedMemoryGiB: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequestedStorageGiB'
+     *   display name: 'RequestedNodeCount'
      */
-    readonly requestedStorageGiB: $PropType['double'] | undefined;
+    readonly requestedNodeCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequestTitle'
+     *   display name: 'RequesterTeam'
      */
-    readonly requestTitle: $PropType['string'] | undefined;
+    readonly requesterTeam: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SubmittedAt'
+     *   display name: 'SubmittedTimestamp'
      */
-    readonly submittedAt: $PropType['timestamp'] | undefined;
+    readonly submittedTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -150,7 +162,7 @@ export interface WorkloadRequest extends $ObjectTypeDefinition {
     strictProps: WorkloadRequest.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WorkloadRequest';
-    description: 'A request for compute resources submitted by a product team or automated pipeline for a specific Itonami workload.';
+    description: 'A request to provision compute resources for a specific workload, subject to policy and budget governance.';
     displayName: 'Workload Request';
     icon: {
       type: 'blueprint';
@@ -159,21 +171,26 @@ export interface WorkloadRequest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      assignedWorkloads: $ObjectMetadata.Link<ComputeCluster, true>;
-      governingPolicy: $ObjectMetadata.Link<ResourcePolicy, false>;
-      sourceRequest: $ObjectMetadata.Link<ProvisioningRun, false>;
-      workload: $ObjectMetadata.Link<CostAllocationRecord, false>;
+      governingResourcePolicy: $ObjectMetadata.Link<ResourcePolicy, false>;
+      hostingCluster: $ObjectMetadata.Link<ComputeCluster, false>;
+      provisioningRuns: $ObjectMetadata.Link<ProvisioningRun, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -195,6 +212,12 @@ export interface WorkloadRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EstimatedCostUsd'
+       */
+      estimatedCostUsd: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -207,39 +230,39 @@ export interface WorkloadRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PriorityTier'
+       *   display name: 'IsApproved'
        */
-      priorityTier: $PropertyDef<'string', 'nullable', 'single'>;
+      isApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequestedCpuCores'
+       *   display name: 'OntologyVerificationState'
        */
-      requestedCpuCores: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequestedMemoryGiB'
+       *   display name: 'RepositoryAnchorId'
        */
-      requestedMemoryGiB: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequestedStorageGiB'
+       *   display name: 'RequestedNodeCount'
        */
-      requestedStorageGiB: $PropertyDef<'double', 'nullable', 'single'>;
+      requestedNodeCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequestTitle'
+       *   display name: 'RequesterTeam'
        */
-      requestTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      requesterTeam: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SubmittedAt'
+       *   display name: 'SubmittedTimestamp'
        */
-      submittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      submittedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

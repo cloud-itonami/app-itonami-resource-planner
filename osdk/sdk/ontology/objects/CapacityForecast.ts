@@ -17,25 +17,33 @@ import type {
 
 export namespace CapacityForecast {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'confidenceScore'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'forecastHorizon'
-    | 'generatedAt'
+    | 'forecastHorizonDays'
+    | 'generatedTimestamp'
     | 'governanceStatus'
-    | 'predictedDemandCpuCores'
-    | 'predictedDemandMemoryGiB'
-    | 'supplyGapRatio'
+    | 'ontologyVerificationState'
+    | 'predictedAverageUtilization'
+    | 'predictedPeakNodes'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly coveredClusters: ComputeCluster.ObjectSet;
+    readonly sourceCluster: $SingleLinkAccessor<ComputeCluster>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,15 +77,15 @@ export namespace CapacityForecast {
     /**
      *   property status: active
      *
-     *   display name: 'ForecastHorizon'
+     *   display name: 'ForecastHorizonDays'
      */
-    readonly forecastHorizon: $PropType['string'] | undefined;
+    readonly forecastHorizonDays: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'GeneratedAt'
+     *   display name: 'GeneratedTimestamp'
      */
-    readonly generatedAt: $PropType['timestamp'] | undefined;
+    readonly generatedTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -87,21 +95,27 @@ export namespace CapacityForecast {
     /**
      *   property status: active
      *
-     *   display name: 'PredictedDemandCpuCores'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly predictedDemandCpuCores: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PredictedDemandMemoryGiB'
+     *   display name: 'PredictedAverageUtilization'
      */
-    readonly predictedDemandMemoryGiB: $PropType['double'] | undefined;
+    readonly predictedAverageUtilization: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SupplyGapRatio'
+     *   display name: 'PredictedPeakNodes'
      */
-    readonly supplyGapRatio: $PropType['double'] | undefined;
+    readonly predictedPeakNodes: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +158,7 @@ export interface CapacityForecast extends $ObjectTypeDefinition {
     strictProps: CapacityForecast.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CapacityForecast';
-    description: 'A time-series forecast of future resource demand and supply balance for a given cluster or region.';
+    description: 'A generated forecast of future cluster capacity needs based on historical workload patterns and growth trends.';
     displayName: 'Capacity Forecast';
     icon: {
       type: 'blueprint';
@@ -153,18 +167,24 @@ export interface CapacityForecast extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      coveredClusters: $ObjectMetadata.Link<ComputeCluster, true>;
+      sourceCluster: $ObjectMetadata.Link<ComputeCluster, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,15 +218,15 @@ export interface CapacityForecast extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ForecastHorizon'
+       *   display name: 'ForecastHorizonDays'
        */
-      forecastHorizon: $PropertyDef<'string', 'nullable', 'single'>;
+      forecastHorizonDays: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'GeneratedAt'
+       *   display name: 'GeneratedTimestamp'
        */
-      generatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      generatedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,21 +236,27 @@ export interface CapacityForecast extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PredictedDemandCpuCores'
+       *   display name: 'OntologyVerificationState'
        */
-      predictedDemandCpuCores: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PredictedDemandMemoryGiB'
+       *   display name: 'PredictedAverageUtilization'
        */
-      predictedDemandMemoryGiB: $PropertyDef<'double', 'nullable', 'single'>;
+      predictedAverageUtilization: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SupplyGapRatio'
+       *   display name: 'PredictedPeakNodes'
        */
-      supplyGapRatio: $PropertyDef<'double', 'nullable', 'single'>;
+      predictedPeakNodes: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

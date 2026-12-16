@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { WorkloadRequest } from './WorkloadRequest.js';
+import type { CostAllocationRecord } from './CostAllocationRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,42 +18,45 @@ import type {
 
 export namespace ProvisioningRun {
   export type PropertyKeys =
-    | 'completedAt'
+    | 'canonicalTargetId'
+    | 'completedTimestamp'
     | 'createdAt'
-    | 'durationSeconds'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isSuccessful'
+    | 'nodesProvisioned'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'runStatus'
-    | 'startedAt'
+    | 'startedTimestamp'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly provisioningRuns: WorkloadRequest.ObjectSet;
+    readonly costAllocationRecords: CostAllocationRecord.ObjectSet;
+    readonly triggeringWorkloadRequest: $SingleLinkAccessor<WorkloadRequest>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CompletedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly completedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompletedTimestamp'
+     */
+    readonly completedTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DurationSeconds'
-     */
-    readonly durationSeconds: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -80,9 +84,21 @@ export namespace ProvisioningRun {
     /**
      *   property status: active
      *
-     *   display name: 'IsSuccessful'
+     *   display name: 'NodesProvisioned'
      */
-    readonly isSuccessful: $PropType['boolean'] | undefined;
+    readonly nodesProvisioned: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +108,9 @@ export namespace ProvisioningRun {
     /**
      *   property status: active
      *
-     *   display name: 'StartedAt'
+     *   display name: 'StartedTimestamp'
      */
-    readonly startedAt: $PropType['timestamp'] | undefined;
+    readonly startedTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +153,7 @@ export interface ProvisioningRun extends $ObjectTypeDefinition {
     strictProps: ProvisioningRun.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ProvisioningRun';
-    description: 'An execution record of a resource provisioning operation that allocates compute resources to a workload request.';
+    description: 'An execution record of a provisioning operation that allocates cluster resources to fulfill a workload request.';
     displayName: 'Provisioning Run';
     icon: {
       type: 'blueprint';
@@ -146,13 +162,14 @@ export interface ProvisioningRun extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      provisioningRuns: $ObjectMetadata.Link<WorkloadRequest, true>;
+      costAllocationRecords: $ObjectMetadata.Link<CostAllocationRecord, true>;
+      triggeringWorkloadRequest: $ObjectMetadata.Link<WorkloadRequest, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,21 +178,21 @@ export interface ProvisioningRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CompletedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompletedTimestamp'
+       */
+      completedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DurationSeconds'
-       */
-      durationSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,9 +220,21 @@ export interface ProvisioningRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSuccessful'
+       *   display name: 'NodesProvisioned'
        */
-      isSuccessful: $PropertyDef<'boolean', 'nullable', 'single'>;
+      nodesProvisioned: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +244,9 @@ export interface ProvisioningRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'StartedAt'
+       *   display name: 'StartedTimestamp'
        */
-      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      startedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

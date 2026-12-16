@@ -2,7 +2,7 @@
   "actionTypes": {
     "approve-workload-request": {
       "apiName": "approve-workload-request",
-      "description": "Approves a pending workload request, setting isApproved to true and triggering downstream provisioning.",
+      "description": "Approves a pending workload request, setting isApproved to true and transitioning it to the provisioning phase.",
       "displayName": "Approve Workload Request",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -35,6 +44,15 @@
           },
           "description": "",
           "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "estimatedCostUsd": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "EstimatedCostUsd",
           "required": true,
           "typeClasses": []
         },
@@ -100,57 +118,57 @@
             }
           }
         },
-        "priorityTier": {
+        "isApproved": {
           "dataType": {
-            "type": "string"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "PriorityTier",
+          "displayName": "IsApproved",
           "required": false,
           "typeClasses": []
         },
-        "requestTitle": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RequestTitle",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "requestedCpuCores": {
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "requestedNodeCount": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "RequestedCpuCores",
+          "displayName": "RequestedNodeCount",
           "required": true,
           "typeClasses": []
         },
-        "requestedMemoryGiB": {
+        "requesterTeam": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RequestedMemoryGiB",
+          "displayName": "RequesterTeam",
           "required": true,
           "typeClasses": []
         },
-        "requestedStorageGiB": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "RequestedStorageGiB",
-          "required": false,
-          "typeClasses": []
-        },
-        "submittedAt": {
+        "submittedTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "SubmittedAt",
+          "displayName": "SubmittedTimestamp",
           "required": false,
           "typeClasses": []
         },
@@ -178,7 +196,7 @@
     },
     "deactivate-resource-policy": {
       "apiName": "deactivate-resource-policy",
-      "description": "Deactivates an active resource policy, halting automated approval and quota enforcement.",
+      "description": "Deactivates an active resource policy, setting isActive to false and halting governance enforcement.",
       "displayName": "Deactivate Resource Policy",
       "operations": [
         {
@@ -187,12 +205,21 @@
         }
       ],
       "parameters": {
-        "autoApprovalThreshold": {
+        "budgetCeilingUsd": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "AutoApprovalThreshold",
+          "displayName": "BudgetCeilingUsd",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -205,12 +232,12 @@
           "required": true,
           "typeClasses": []
         },
-        "effectiveFrom": {
+        "effectiveTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "EffectiveFrom",
+          "displayName": "EffectiveTimestamp",
           "required": false,
           "typeClasses": []
         },
@@ -303,22 +330,22 @@
           "required": false,
           "typeClasses": []
         },
-        "maxCpuCoresPerRequest": {
+        "maxNodesPerRequest": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "MaxCpuCoresPerRequest",
+          "displayName": "MaxNodesPerRequest",
           "required": true,
           "typeClasses": []
         },
-        "maxMemoryGiBperRequest": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "MaxMemoryGiBperRequest",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "policyName": {
@@ -328,6 +355,15 @@
           "description": "",
           "displayName": "PolicyName",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -354,7 +390,7 @@
     },
     "flag-overbudget-cost": {
       "apiName": "flag-overbudget-cost",
-      "description": "Marks a cost allocation record as overbudget when it exceeds the configured threshold.",
+      "description": "Flags a cost allocation record as overbudget when actual cost exceeds the budgeted amount.",
       "displayName": "Flag Overbudget Cost",
       "operations": [
         {
@@ -363,31 +399,40 @@
         }
       ],
       "parameters": {
-        "allocatedCostUsd": {
+        "actualCostUsd": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "AllocatedCostUsd",
+          "displayName": "ActualCostUsd",
           "required": true,
           "typeClasses": []
         },
-        "billingPeriod": {
+        "allocationTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "AllocationTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "budgetedCostUsd": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "BudgetedCostUsd",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BillingPeriod",
-          "required": true,
-          "typeClasses": []
-        },
-        "costCenterCode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CostCenterCode",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -479,21 +524,30 @@
             }
           }
         },
-        "isOverBudget": {
+        "isOverbudget": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsOverBudget",
+          "displayName": "IsOverbudget",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "recordedAt": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RecordedAt",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -514,6 +568,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "varianceUsd": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "VarianceUsd",
+          "required": false,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.flag-overbudget-cost",
@@ -521,7 +584,7 @@
     },
     "generate-capacity-forecast": {
       "apiName": "generate-capacity-forecast",
-      "description": "Creates a new capacity forecast record based on historical demand patterns and current cluster utilization.",
+      "description": "Generates a new capacity forecast for a compute cluster based on historical workload data and growth trends.",
       "displayName": "Generate Capacity Forecast",
       "operations": [
         {
@@ -530,6 +593,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "confidenceScore": {
           "dataType": {
             "type": "double"
@@ -593,21 +665,21 @@
             }
           }
         },
-        "forecastHorizon": {
+        "forecastHorizonDays": {
           "dataType": {
-            "type": "string"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "ForecastHorizon",
+          "displayName": "ForecastHorizonDays",
           "required": true,
           "typeClasses": []
         },
-        "generatedAt": {
+        "generatedTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "GeneratedAt",
+          "displayName": "GeneratedTimestamp",
           "required": false,
           "typeClasses": []
         },
@@ -646,30 +718,39 @@
             }
           }
         },
-        "predictedDemandCpuCores": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "predictedAverageUtilization": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "PredictedAverageUtilization",
+          "required": true,
+          "typeClasses": []
+        },
+        "predictedPeakNodes": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "PredictedDemandCpuCores",
+          "displayName": "PredictedPeakNodes",
           "required": true,
           "typeClasses": []
         },
-        "predictedDemandMemoryGiB": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "PredictedDemandMemoryGiB",
-          "required": true,
-          "typeClasses": []
-        },
-        "supplyGapRatio": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "SupplyGapRatio",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -697,7 +778,7 @@
     },
     "reject-workload-request": {
       "apiName": "reject-workload-request",
-      "description": "Rejects a pending workload request with an optional reason, preventing resource allocation.",
+      "description": "Rejects a pending workload request, preventing further provisioning and recording the rejection rationale.",
       "displayName": "Reject Workload Request",
       "operations": [
         {
@@ -706,6 +787,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -730,6 +820,15 @@
           },
           "description": "",
           "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "estimatedCostUsd": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "EstimatedCostUsd",
           "required": true,
           "typeClasses": []
         },
@@ -795,57 +894,57 @@
             }
           }
         },
-        "priorityTier": {
+        "isApproved": {
           "dataType": {
-            "type": "string"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "PriorityTier",
+          "displayName": "IsApproved",
           "required": false,
           "typeClasses": []
         },
-        "requestTitle": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RequestTitle",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "requestedCpuCores": {
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "requestedNodeCount": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "RequestedCpuCores",
+          "displayName": "RequestedNodeCount",
           "required": true,
           "typeClasses": []
         },
-        "requestedMemoryGiB": {
+        "requesterTeam": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RequestedMemoryGiB",
+          "displayName": "RequesterTeam",
           "required": true,
           "typeClasses": []
         },
-        "requestedStorageGiB": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "RequestedStorageGiB",
-          "required": false,
-          "typeClasses": []
-        },
-        "submittedAt": {
+        "submittedTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "SubmittedAt",
+          "displayName": "SubmittedTimestamp",
           "required": false,
           "typeClasses": []
         },
@@ -873,7 +972,7 @@
     },
     "update-cluster-allocation": {
       "apiName": "update-cluster-allocation",
-      "description": "Updates the allocated CPU and memory figures on a compute cluster after a provisioning event.",
+      "description": "Updates the allocated node count on a compute cluster to reflect current provisioning state.",
       "displayName": "Update Cluster Allocation",
       "operations": [
         {
@@ -882,21 +981,21 @@
         }
       ],
       "parameters": {
-        "allocatedCpuCores": {
+        "allocatedNodes": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "AllocatedCpuCores",
+          "displayName": "AllocatedNodes",
           "required": false,
           "typeClasses": []
         },
-        "allocatedMemoryGiB": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "AllocatedMemoryGiB",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -998,6 +1097,24 @@
             }
           }
         },
+        "lastProvisioningTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastProvisioningTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "regionCode": {
           "dataType": {
             "type": "string"
@@ -1007,22 +1124,22 @@
           "required": true,
           "typeClasses": []
         },
-        "totalCpuCores": {
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "totalCapacityNodes": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "TotalCpuCores",
+          "displayName": "TotalCapacityNodes",
           "required": true,
-          "typeClasses": []
-        },
-        "totalMemoryGiB": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "TotalMemoryGiB",
-          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -1050,117 +1167,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-resource-planner under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "CapacityForecast": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1169,10 +1278,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "coveredClusters",
-          "cardinality": "MANY",
-          "displayName": "coveredClusters",
-          "linkTypeRid": "ri.CapacityForecast.forecast-covers-cluster.ComputeCluster",
+          "apiName": "sourceCluster",
+          "cardinality": "ONE",
+          "displayName": "sourceCluster",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ComputeCluster.compute-cluster-informs-capacity-forecast.CapacityForecast",
           "objectTypeApiName": "ComputeCluster",
           "status": "ACTIVE"
         }
@@ -1181,7 +1291,7 @@
         "aliases": [],
         "apiName": "CapacityForecast",
         "datasources": [],
-        "description": "A time-series forecast of future resource demand and supply balance for a given cluster or region.",
+        "description": "A generated forecast of future cluster capacity needs based on historical workload patterns and growth trends.",
         "displayName": "Capacity Forecast",
         "icon": {
           "color": "#2D72D2",
@@ -1191,6 +1301,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CapacityForecast.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "confidenceScore": {
             "dataType": {
               "type": "double"
@@ -1251,24 +1373,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "forecastHorizon": {
+          "forecastHorizonDays": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "ForecastHorizon",
-            "rid": "ri.CapacityForecast.forecastHorizon",
+            "displayName": "ForecastHorizonDays",
+            "rid": "ri.CapacityForecast.forecastHorizonDays",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "generatedAt": {
+          "generatedTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "GeneratedAt",
-            "rid": "ri.CapacityForecast.generatedAt",
+            "displayName": "GeneratedTimestamp",
+            "rid": "ri.CapacityForecast.generatedTimestamp",
             "status": {
               "type": "active"
             },
@@ -1287,36 +1409,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "predictedDemandCpuCores": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CapacityForecast.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "predictedAverageUtilization": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "PredictedAverageUtilization",
+            "rid": "ri.CapacityForecast.predictedAverageUtilization",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "predictedPeakNodes": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "PredictedDemandCpuCores",
-            "rid": "ri.CapacityForecast.predictedDemandCpuCores",
+            "displayName": "PredictedPeakNodes",
+            "rid": "ri.CapacityForecast.predictedPeakNodes",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "predictedDemandMemoryGiB": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "PredictedDemandMemoryGiB",
-            "rid": "ri.CapacityForecast.predictedDemandMemoryGiB",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "supplyGapRatio": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "SupplyGapRatio",
-            "rid": "ri.CapacityForecast.supplyGapRatio",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CapacityForecast.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1357,7 +1491,7 @@
     "ComputeCluster": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1366,21 +1500,37 @@
       },
       "linkTypes": [
         {
-          "apiName": "targetCluster",
-          "cardinality": "ONE",
-          "displayName": "targetCluster",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.WorkloadRequest.workload-assigned-to-cluster.ComputeCluster",
+          "apiName": "workloadRequests",
+          "cardinality": "MANY",
+          "displayName": "workloadRequests",
+          "linkTypeRid": "ri.ComputeCluster.cluster-hosts-workload-request.WorkloadRequest",
           "objectTypeApiName": "WorkloadRequest",
           "status": "ACTIVE"
         },
         {
-          "apiName": "forecastRecord",
-          "cardinality": "ONE",
-          "displayName": "forecastRecord",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CapacityForecast.forecast-covers-cluster.ComputeCluster",
+          "apiName": "capacityForecasts",
+          "cardinality": "MANY",
+          "displayName": "capacityForecasts",
+          "linkTypeRid": "ri.ComputeCluster.compute-cluster-informs-capacity-forecast.CapacityForecast",
           "objectTypeApiName": "CapacityForecast",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.itonami-resource-planner-to-repository-anchor.ComputeCluster",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.itonami-resource-planner-to-canonical-parent.ComputeCluster",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1388,7 +1538,7 @@
         "aliases": [],
         "apiName": "ComputeCluster",
         "datasources": [],
-        "description": "A physical or virtual compute cluster within the Itonami cloud infrastructure capable of hosting workloads.",
+        "description": "A physical or virtual compute cluster managed by the Itonami resource planner, representing a pool of allocatable nodes.",
         "displayName": "Compute Cluster",
         "icon": {
           "color": "#2D72D2",
@@ -1398,24 +1548,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "allocatedCpuCores": {
+          "allocatedNodes": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "AllocatedCpuCores",
-            "rid": "ri.ComputeCluster.allocatedCpuCores",
+            "displayName": "AllocatedNodes",
+            "rid": "ri.ComputeCluster.allocatedNodes",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "allocatedMemoryGiB": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "AllocatedMemoryGiB",
-            "rid": "ri.ComputeCluster.allocatedMemoryGiB",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ComputeCluster.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1494,6 +1644,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "lastProvisioningTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastProvisioningTimestamp",
+            "rid": "ri.ComputeCluster.lastProvisioningTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ComputeCluster.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "regionCode": {
             "dataType": {
               "type": "string"
@@ -1506,24 +1680,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "totalCpuCores": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "TotalCpuCores",
-            "rid": "ri.ComputeCluster.totalCpuCores",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ComputeCluster.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "totalMemoryGiB": {
+          "totalCapacityNodes": {
             "dataType": {
-              "type": "double"
+              "type": "integer"
             },
-            "displayName": "TotalMemoryGiB",
-            "rid": "ri.ComputeCluster.totalMemoryGiB",
+            "displayName": "TotalCapacityNodes",
+            "rid": "ri.ComputeCluster.totalCapacityNodes",
             "status": {
               "type": "active"
             },
@@ -1564,7 +1738,7 @@
     "CostAllocationRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1573,11 +1747,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "costRecords",
-          "cardinality": "MANY",
-          "displayName": "costRecords",
-          "linkTypeRid": "ri.CostAllocationRecord.cost-record-for-workload.WorkloadRequest",
-          "objectTypeApiName": "WorkloadRequest",
+          "apiName": "producingProvisioningRun",
+          "cardinality": "ONE",
+          "displayName": "producingProvisioningRun",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ProvisioningRun.provisioning-run-produces-cost-allocation.CostAllocationRecord",
+          "objectTypeApiName": "ProvisioningRun",
           "status": "ACTIVE"
         }
       ],
@@ -1585,7 +1760,7 @@
         "aliases": [],
         "apiName": "CostAllocationRecord",
         "datasources": [],
-        "description": "A record tracking the cloud resource cost attributed to a specific workload or product line.",
+        "description": "A record tracking cost allocation against a workload request, including actual spend and overbudget flags.",
         "displayName": "Cost Allocation Record",
         "icon": {
           "color": "#2D72D2",
@@ -1595,36 +1770,48 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "allocatedCostUsd": {
+          "actualCostUsd": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "AllocatedCostUsd",
-            "rid": "ri.CostAllocationRecord.allocatedCostUsd",
+            "displayName": "ActualCostUsd",
+            "rid": "ri.CostAllocationRecord.actualCostUsd",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "billingPeriod": {
+          "allocationTimestamp": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "BillingPeriod",
-            "rid": "ri.CostAllocationRecord.billingPeriod",
+            "displayName": "AllocationTimestamp",
+            "rid": "ri.CostAllocationRecord.allocationTimestamp",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "costCenterCode": {
+          "budgetedCostUsd": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "BudgetedCostUsd",
+            "rid": "ri.CostAllocationRecord.budgetedCostUsd",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CostCenterCode",
-            "rid": "ri.CostAllocationRecord.costCenterCode",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CostAllocationRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1691,24 +1878,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isOverBudget": {
+          "isOverbudget": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsOverBudget",
-            "rid": "ri.CostAllocationRecord.isOverBudget",
+            "displayName": "IsOverbudget",
+            "rid": "ri.CostAllocationRecord.isOverbudget",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "recordedAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "RecordedAt",
-            "rid": "ri.CostAllocationRecord.recordedAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CostAllocationRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CostAllocationRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1738,6 +1937,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "varianceUsd": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "VarianceUsd",
+            "rid": "ri.CostAllocationRecord.varianceUsd",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.CostAllocationRecord",
@@ -1749,7 +1960,7 @@
     "ProvisioningRun": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1758,11 +1969,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "provisioningRuns",
-          "cardinality": "MANY",
-          "displayName": "provisioningRuns",
-          "linkTypeRid": "ri.ProvisioningRun.provisioning-run-for-request.WorkloadRequest",
+          "apiName": "triggeringWorkloadRequest",
+          "cardinality": "ONE",
+          "displayName": "triggeringWorkloadRequest",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.WorkloadRequest.workload-request-triggers-provisioning-run.ProvisioningRun",
           "objectTypeApiName": "WorkloadRequest",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "costAllocationRecords",
+          "cardinality": "MANY",
+          "displayName": "costAllocationRecords",
+          "linkTypeRid": "ri.ProvisioningRun.provisioning-run-produces-cost-allocation.CostAllocationRecord",
+          "objectTypeApiName": "CostAllocationRecord",
           "status": "ACTIVE"
         }
       ],
@@ -1770,7 +1990,7 @@
         "aliases": [],
         "apiName": "ProvisioningRun",
         "datasources": [],
-        "description": "An execution record of a resource provisioning operation that allocates compute resources to a workload request.",
+        "description": "An execution record of a provisioning operation that allocates cluster resources to fulfill a workload request.",
         "displayName": "Provisioning Run",
         "icon": {
           "color": "#2D72D2",
@@ -1780,12 +2000,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "completedAt": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ProvisioningRun.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "completedTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "CompletedAt",
-            "rid": "ri.ProvisioningRun.completedAt",
+            "displayName": "CompletedTimestamp",
+            "rid": "ri.ProvisioningRun.completedTimestamp",
             "status": {
               "type": "active"
             },
@@ -1798,18 +2030,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.ProvisioningRun.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "durationSeconds": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "DurationSeconds",
-            "rid": "ri.ProvisioningRun.durationSeconds",
             "status": {
               "type": "active"
             },
@@ -1864,12 +2084,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isSuccessful": {
+          "nodesProvisioned": {
             "dataType": {
-              "type": "boolean"
+              "type": "integer"
             },
-            "displayName": "IsSuccessful",
-            "rid": "ri.ProvisioningRun.isSuccessful",
+            "displayName": "NodesProvisioned",
+            "rid": "ri.ProvisioningRun.nodesProvisioned",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ProvisioningRun.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ProvisioningRun.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1888,12 +2132,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "startedAt": {
+          "startedTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "StartedAt",
-            "rid": "ri.ProvisioningRun.startedAt",
+            "displayName": "StartedTimestamp",
+            "rid": "ri.ProvisioningRun.startedTimestamp",
             "status": {
               "type": "active"
             },
@@ -1934,7 +2178,7 @@
     "ResourcePolicy": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1943,10 +2187,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "governedWorkloads",
+          "apiName": "governedWorkloadRequests",
           "cardinality": "MANY",
-          "displayName": "governedWorkloads",
-          "linkTypeRid": "ri.ResourcePolicy.policy-governs-workload.WorkloadRequest",
+          "displayName": "governedWorkloadRequests",
+          "linkTypeRid": "ri.ResourcePolicy.resource-policy-governs-workload-request.WorkloadRequest",
           "objectTypeApiName": "WorkloadRequest",
           "status": "ACTIVE"
         }
@@ -1955,7 +2199,7 @@
         "aliases": [],
         "apiName": "ResourcePolicy",
         "datasources": [],
-        "description": "A governance policy defining allocation rules, quotas, and constraints for resource provisioning.",
+        "description": "A governance policy that constrains resource allocation, budget thresholds, and egress permissions.",
         "displayName": "Resource Policy",
         "icon": {
           "color": "#2D72D2",
@@ -1965,12 +2209,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "autoApprovalThreshold": {
+          "budgetCeilingUsd": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "AutoApprovalThreshold",
-            "rid": "ri.ResourcePolicy.autoApprovalThreshold",
+            "displayName": "BudgetCeilingUsd",
+            "rid": "ri.ResourcePolicy.budgetCeilingUsd",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ResourcePolicy.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1989,12 +2245,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "effectiveFrom": {
+          "effectiveTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "EffectiveFrom",
-            "rid": "ri.ResourcePolicy.effectiveFrom",
+            "displayName": "EffectiveTimestamp",
+            "rid": "ri.ResourcePolicy.effectiveTimestamp",
             "status": {
               "type": "active"
             },
@@ -2061,24 +2317,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "maxCpuCoresPerRequest": {
+          "maxNodesPerRequest": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "MaxCpuCoresPerRequest",
-            "rid": "ri.ResourcePolicy.maxCpuCoresPerRequest",
+            "displayName": "MaxNodesPerRequest",
+            "rid": "ri.ResourcePolicy.maxNodesPerRequest",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "maxMemoryGiBperRequest": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "MaxMemoryGiBperRequest",
-            "rid": "ri.ResourcePolicy.maxMemoryGiBperRequest",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ResourcePolicy.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -2091,6 +2347,18 @@
             },
             "displayName": "PolicyName",
             "rid": "ri.ResourcePolicy.policyName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ResourcePolicy.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2131,7 +2399,7 @@
     "WorkloadRequest": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2140,38 +2408,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "assignedWorkloads",
-          "cardinality": "MANY",
-          "displayName": "assignedWorkloads",
-          "linkTypeRid": "ri.WorkloadRequest.workload-assigned-to-cluster.ComputeCluster",
+          "apiName": "hostingCluster",
+          "cardinality": "ONE",
+          "displayName": "hostingCluster",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ComputeCluster.cluster-hosts-workload-request.WorkloadRequest",
           "objectTypeApiName": "ComputeCluster",
           "status": "ACTIVE"
         },
         {
-          "apiName": "workload",
-          "cardinality": "ONE",
-          "displayName": "workload",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CostAllocationRecord.cost-record-for-workload.WorkloadRequest",
-          "objectTypeApiName": "CostAllocationRecord",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "governingPolicy",
-          "cardinality": "ONE",
-          "displayName": "governingPolicy",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ResourcePolicy.policy-governs-workload.WorkloadRequest",
-          "objectTypeApiName": "ResourcePolicy",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "sourceRequest",
-          "cardinality": "ONE",
-          "displayName": "sourceRequest",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ProvisioningRun.provisioning-run-for-request.WorkloadRequest",
+          "apiName": "provisioningRuns",
+          "cardinality": "MANY",
+          "displayName": "provisioningRuns",
+          "linkTypeRid": "ri.WorkloadRequest.workload-request-triggers-provisioning-run.ProvisioningRun",
           "objectTypeApiName": "ProvisioningRun",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "governingResourcePolicy",
+          "cardinality": "ONE",
+          "displayName": "governingResourcePolicy",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ResourcePolicy.resource-policy-governs-workload-request.WorkloadRequest",
+          "objectTypeApiName": "ResourcePolicy",
           "status": "ACTIVE"
         }
       ],
@@ -2179,7 +2438,7 @@
         "aliases": [],
         "apiName": "WorkloadRequest",
         "datasources": [],
-        "description": "A request for compute resources submitted by a product team or automated pipeline for a specific Itonami workload.",
+        "description": "A request to provision compute resources for a specific workload, subject to policy and budget governance.",
         "displayName": "Workload Request",
         "icon": {
           "color": "#2D72D2",
@@ -2189,6 +2448,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.WorkloadRequest.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2225,6 +2496,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "estimatedCostUsd": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "EstimatedCostUsd",
+            "rid": "ri.WorkloadRequest.estimatedCostUsd",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -2249,72 +2532,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "priorityTier": {
+          "isApproved": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "PriorityTier",
-            "rid": "ri.WorkloadRequest.priorityTier",
+            "displayName": "IsApproved",
+            "rid": "ri.WorkloadRequest.isApproved",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requestTitle": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RequestTitle",
-            "rid": "ri.WorkloadRequest.requestTitle",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.WorkloadRequest.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requestedCpuCores": {
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.WorkloadRequest.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "requestedNodeCount": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "RequestedCpuCores",
-            "rid": "ri.WorkloadRequest.requestedCpuCores",
+            "displayName": "RequestedNodeCount",
+            "rid": "ri.WorkloadRequest.requestedNodeCount",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requestedMemoryGiB": {
+          "requesterTeam": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "RequestedMemoryGiB",
-            "rid": "ri.WorkloadRequest.requestedMemoryGiB",
+            "displayName": "RequesterTeam",
+            "rid": "ri.WorkloadRequest.requesterTeam",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requestedStorageGiB": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "RequestedStorageGiB",
-            "rid": "ri.WorkloadRequest.requestedStorageGiB",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "submittedAt": {
+          "submittedTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "SubmittedAt",
-            "rid": "ri.WorkloadRequest.submittedAt",
+            "displayName": "SubmittedTimestamp",
+            "rid": "ri.WorkloadRequest.submittedTimestamp",
             "status": {
               "type": "active"
             },
@@ -2351,54 +2634,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "itonamiResourcePlannerGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "itonamiResourcePlannerGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.itonami-resource-planner-to-repository-anchor.ComputeCluster",
+          "objectTypeApiName": "ComputeCluster",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "itonamiResourcePlannerDomainItems",
+          "cardinality": "MANY",
+          "displayName": "itonamiResourcePlannerDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.itonami-resource-planner-to-canonical-parent.ComputeCluster",
+          "objectTypeApiName": "ComputeCluster",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiResourcePlanner",
-    "description": "Ontology for planning, allocating, and tracking cloud compute resources across Itonami product workloads with capacity forecasting and cost governance.",
+    "description": "Ontology for planning, provisioning, and cost-allocating cloud compute resources across multi-tenant clusters with governed workload admission.",
     "displayName": "Itonami Resource Planner",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-resource-planner-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

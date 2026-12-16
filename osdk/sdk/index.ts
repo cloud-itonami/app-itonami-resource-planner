@@ -15,6 +15,8 @@ export {
   CapacityForecast,
   ComputeCluster,
   CostAllocationRecord,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   ProvisioningRun,
   ResourcePolicy,
   WorkloadRequest,

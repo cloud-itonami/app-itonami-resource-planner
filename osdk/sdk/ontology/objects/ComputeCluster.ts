@@ -3,6 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { WorkloadRequest } from './WorkloadRequest.js';
 import type { CapacityForecast } from './CapacityForecast.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,38 +20,42 @@ import type {
 
 export namespace ComputeCluster {
   export type PropertyKeys =
-    | 'allocatedCpuCores'
-    | 'allocatedMemoryGiB'
+    | 'allocatedNodes'
+    | 'canonicalTargetId'
     | 'clusterName'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'lastProvisioningTimestamp'
+    | 'ontologyVerificationState'
     | 'regionCode'
-    | 'totalCpuCores'
-    | 'totalMemoryGiB'
+    | 'repositoryAnchorId'
+    | 'totalCapacityNodes'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly forecastRecord: $SingleLinkAccessor<CapacityForecast>;
-    readonly targetCluster: $SingleLinkAccessor<WorkloadRequest>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly capacityForecasts: CapacityForecast.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly workloadRequests: WorkloadRequest.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AllocatedCpuCores'
+     *   display name: 'AllocatedNodes'
      */
-    readonly allocatedCpuCores: $PropType['integer'] | undefined;
+    readonly allocatedNodes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'AllocatedMemoryGiB'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly allocatedMemoryGiB: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -89,21 +95,33 @@ export namespace ComputeCluster {
     /**
      *   property status: active
      *
+     *   display name: 'LastProvisioningTimestamp'
+     */
+    readonly lastProvisioningTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RegionCode'
      */
     readonly regionCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TotalCpuCores'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly totalCpuCores: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TotalMemoryGiB'
+     *   display name: 'TotalCapacityNodes'
      */
-    readonly totalMemoryGiB: $PropType['double'] | undefined;
+    readonly totalCapacityNodes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +164,7 @@ export interface ComputeCluster extends $ObjectTypeDefinition {
     strictProps: ComputeCluster.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ComputeCluster';
-    description: 'A physical or virtual compute cluster within the Itonami cloud infrastructure capable of hosting workloads.';
+    description: 'A physical or virtual compute cluster managed by the Itonami resource planner, representing a pool of allocatable nodes.';
     displayName: 'Compute Cluster';
     icon: {
       type: 'blueprint';
@@ -155,14 +173,16 @@ export interface ComputeCluster extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      forecastRecord: $ObjectMetadata.Link<CapacityForecast, false>;
-      targetCluster: $ObjectMetadata.Link<WorkloadRequest, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      capacityForecasts: $ObjectMetadata.Link<CapacityForecast, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      workloadRequests: $ObjectMetadata.Link<WorkloadRequest, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,15 +191,15 @@ export interface ComputeCluster extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AllocatedCpuCores'
+       *   display name: 'AllocatedNodes'
        */
-      allocatedCpuCores: $PropertyDef<'integer', 'nullable', 'single'>;
+      allocatedNodes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'AllocatedMemoryGiB'
+       *   display name: 'CanonicalTargetId'
        */
-      allocatedMemoryGiB: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,21 +239,33 @@ export interface ComputeCluster extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'LastProvisioningTimestamp'
+       */
+      lastProvisioningTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RegionCode'
        */
       regionCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TotalCpuCores'
+       *   display name: 'RepositoryAnchorId'
        */
-      totalCpuCores: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TotalMemoryGiB'
+       *   display name: 'TotalCapacityNodes'
        */
-      totalMemoryGiB: $PropertyDef<'double', 'nullable', 'single'>;
+      totalCapacityNodes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
