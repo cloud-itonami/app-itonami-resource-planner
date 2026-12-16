@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,85 +34,101 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-resource-planner under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
-
-export const objWorkloadRequest = defineObject({
-  apiName: "WorkloadRequest",
-  displayName: "Workload Request",
-  pluralDisplayName: "Workload Requests",
-  description: "A request for compute resources submitted by a product team or automated pipeline for a specific Itonami workload.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    requestTitle: str(),
-    requestedCpuCores: int(),
-    requestedMemoryGiB: dbl(),
-    requestedStorageGiB: dbl(),
-    priorityTier: str(),
-    submittedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
 
 export const objComputeCluster = defineObject({
   apiName: "ComputeCluster",
   displayName: "Compute Cluster",
   pluralDisplayName: "Compute Clusters",
-  description: "A physical or virtual compute cluster within the Itonami cloud infrastructure capable of hosting workloads.",
+  description: "A physical or virtual compute cluster managed by the Itonami resource planner, representing a pool of allocatable nodes.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -117,88 +136,43 @@ export const objComputeCluster = defineObject({
     entityId: str(),
     clusterName: str(),
     regionCode: str(),
-    totalCpuCores: int(),
-    totalMemoryGiB: dbl(),
-    allocatedCpuCores: int(),
-    allocatedMemoryGiB: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    totalCapacityNodes: int(),
+    allocatedNodes: int(),
+    lastProvisioningTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objCapacityForecast = defineObject({
-  apiName: "CapacityForecast",
-  displayName: "Capacity Forecast",
-  pluralDisplayName: "Capacity Forecasts",
-  description: "A time-series forecast of future resource demand and supply balance for a given cluster or region.",
+export const objWorkloadRequest = defineObject({
+  apiName: "WorkloadRequest",
+  displayName: "Workload Request",
+  pluralDisplayName: "Workload Requests",
+  description: "A request to provision compute resources for a specific workload, subject to policy and budget governance.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    forecastHorizon: str(),
-    predictedDemandCpuCores: int(),
-    predictedDemandMemoryGiB: dbl(),
-    supplyGapRatio: dbl(),
-    confidenceScore: dbl(),
-    generatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCostAllocationRecord = defineObject({
-  apiName: "CostAllocationRecord",
-  displayName: "Cost Allocation Record",
-  pluralDisplayName: "Cost Allocation Records",
-  description: "A record tracking the cloud resource cost attributed to a specific workload or product line.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    costCenterCode: str(),
-    allocatedCostUsd: dbl(),
-    billingPeriod: str(),
-    isOverBudget: bool(),
-    recordedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objResourcePolicy = defineObject({
-  apiName: "ResourcePolicy",
-  displayName: "Resource Policy",
-  pluralDisplayName: "Resource Policys",
-  description: "A governance policy defining allocation rules, quotas, and constraints for resource provisioning.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    policyName: str(),
-    maxCpuCoresPerRequest: int(),
-    maxMemoryGiBperRequest: dbl(),
-    autoApprovalThreshold: dbl(),
-    isActive: bool(),
-    effectiveFrom: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    requesterTeam: str(),
+    requestedNodeCount: int(),
+    estimatedCostUsd: dbl(),
+    submittedTimestamp: ts(),
+    isApproved: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -208,122 +182,136 @@ export const objProvisioningRun = defineObject({
   apiName: "ProvisioningRun",
   displayName: "Provisioning Run",
   pluralDisplayName: "Provisioning Runs",
-  description: "An execution record of a resource provisioning operation that allocates compute resources to a workload request.",
+  description: "An execution record of a provisioning operation that allocates cluster resources to fulfill a workload request.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     runStatus: str(),
-    startedAt: ts(),
-    completedAt: ts(),
-    durationSeconds: int(),
-    isSuccessful: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    startedTimestamp: ts(),
+    completedTimestamp: ts(),
+    nodesProvisioned: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkWorkloadAssignedToCluster = defineLink({
-  apiName: "workloadAssignedToCluster",
-  one: {
-    object: objWorkloadRequest,
-    metadata: {
-      apiName: "assignedWorkloads",
-      displayName: "assignedWorkloads",
-      pluralDisplayName: "assignedWorkloads",
-      visibility: "NORMAL",
-    },
+export const objResourcePolicy = defineObject({
+  apiName: "ResourcePolicy",
+  displayName: "Resource Policy",
+  pluralDisplayName: "Resource Policys",
+  description: "A governance policy that constrains resource allocation, budget thresholds, and egress permissions.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    policyName: str(),
+    maxNodesPerRequest: int(),
+    budgetCeilingUsd: dbl(),
+    isActive: bool(),
+    effectiveTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
+});
+
+export const objCapacityForecast = defineObject({
+  apiName: "CapacityForecast",
+  displayName: "Capacity Forecast",
+  pluralDisplayName: "Capacity Forecasts",
+  description: "A generated forecast of future cluster capacity needs based on historical workload patterns and growth trends.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    forecastHorizonDays: int(),
+    predictedPeakNodes: int(),
+    predictedAverageUtilization: dbl(),
+    generatedTimestamp: ts(),
+    confidenceScore: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objCostAllocationRecord = defineObject({
+  apiName: "CostAllocationRecord",
+  displayName: "Cost Allocation Record",
+  pluralDisplayName: "Cost Allocation Records",
+  description: "A record tracking cost allocation against a workload request, including actual spend and overbudget flags.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    actualCostUsd: dbl(),
+    budgetedCostUsd: dbl(),
+    isOverbudget: bool(),
+    allocationTimestamp: ts(),
+    varianceUsd: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkClusterHostsWorkloadRequest = defineLink({
+  apiName: "clusterHostsWorkloadRequest",
+  one: {
     object: objComputeCluster,
     metadata: {
-      apiName: "targetCluster",
-      displayName: "targetCluster",
-      pluralDisplayName: "targetCluster",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkForecastCoversCluster = defineLink({
-  apiName: "forecastCoversCluster",
-  one: {
-    object: objCapacityForecast,
-    metadata: {
-      apiName: "coveredClusters",
-      displayName: "coveredClusters",
-      pluralDisplayName: "coveredClusters",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objComputeCluster,
-    metadata: {
-      apiName: "forecastRecord",
-      displayName: "forecastRecord",
-      pluralDisplayName: "forecastRecord",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkCostRecordForWorkload = defineLink({
-  apiName: "costRecordForWorkload",
-  one: {
-    object: objCostAllocationRecord,
-    metadata: {
-      apiName: "costRecords",
-      displayName: "costRecords",
-      pluralDisplayName: "costRecords",
+      apiName: "workloadRequests",
+      displayName: "workloadRequests",
+      pluralDisplayName: "workloadRequests",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objWorkloadRequest,
     metadata: {
-      apiName: "workload",
-      displayName: "workload",
-      pluralDisplayName: "workload",
+      apiName: "hostingCluster",
+      displayName: "hostingCluster",
+      pluralDisplayName: "hostingCluster",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkPolicyGovernsWorkload = defineLink({
-  apiName: "policyGovernsWorkload",
+export const linkWorkloadRequestTriggersProvisioningRun = defineLink({
+  apiName: "workloadRequestTriggersProvisioningRun",
   one: {
-    object: objResourcePolicy,
-    metadata: {
-      apiName: "governedWorkloads",
-      displayName: "governedWorkloads",
-      pluralDisplayName: "governedWorkloads",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objWorkloadRequest,
-    metadata: {
-      apiName: "governingPolicy",
-      displayName: "governingPolicy",
-      pluralDisplayName: "governingPolicy",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkProvisioningRunForRequest = defineLink({
-  apiName: "provisioningRunForRequest",
-  one: {
-    object: objProvisioningRun,
     metadata: {
       apiName: "provisioningRuns",
       displayName: "provisioningRuns",
@@ -332,28 +320,143 @@ export const linkProvisioningRunForRequest = defineLink({
     },
   },
   toMany: {
-    object: objWorkloadRequest,
+    object: objProvisioningRun,
     metadata: {
-      apiName: "sourceRequest",
-      displayName: "sourceRequest",
-      pluralDisplayName: "sourceRequest",
+      apiName: "triggeringWorkloadRequest",
+      displayName: "triggeringWorkloadRequest",
+      pluralDisplayName: "triggeringWorkloadRequest",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkResourcePolicyGovernsWorkloadRequest = defineLink({
+  apiName: "resourcePolicyGovernsWorkloadRequest",
+  one: {
+    object: objResourcePolicy,
+    metadata: {
+      apiName: "governedWorkloadRequests",
+      displayName: "governedWorkloadRequests",
+      pluralDisplayName: "governedWorkloadRequests",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWorkloadRequest,
+    metadata: {
+      apiName: "governingResourcePolicy",
+      displayName: "governingResourcePolicy",
+      pluralDisplayName: "governingResourcePolicy",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkProvisioningRunProducesCostAllocation = defineLink({
+  apiName: "provisioningRunProducesCostAllocation",
+  one: {
+    object: objProvisioningRun,
+    metadata: {
+      apiName: "costAllocationRecords",
+      displayName: "costAllocationRecords",
+      pluralDisplayName: "costAllocationRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCostAllocationRecord,
+    metadata: {
+      apiName: "producingProvisioningRun",
+      displayName: "producingProvisioningRun",
+      pluralDisplayName: "producingProvisioningRun",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkComputeClusterInformsCapacityForecast = defineLink({
+  apiName: "computeClusterInformsCapacityForecast",
+  one: {
+    object: objComputeCluster,
+    metadata: {
+      apiName: "capacityForecasts",
+      displayName: "capacityForecasts",
+      pluralDisplayName: "capacityForecasts",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCapacityForecast,
+    metadata: {
+      apiName: "sourceCluster",
+      displayName: "sourceCluster",
+      pluralDisplayName: "sourceCluster",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiResourcePlannerToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiResourcePlannerGovernedRecords",
+      displayName: "itonamiResourcePlannerGovernedRecords",
+      pluralDisplayName: "itonamiResourcePlannerGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objComputeCluster,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiResourcePlannerToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiResourcePlannerDomainItems",
+      displayName: "itonamiResourcePlannerDomainItems",
+      pluralDisplayName: "itonamiResourcePlannerDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objComputeCluster,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionApproveWorkloadRequest = defineCreateObjectAction({
   objectType: objWorkloadRequest,
   apiName: "approve-workload-request",
   displayName: "Approve Workload Request",
-  description: "Approves a pending workload request, setting isApproved to true and triggering downstream provisioning.",
+  description: "Approves a pending workload request, setting isApproved to true and transitioning it to the provisioning phase.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    requestTitle: reqStr(),
-    requestedCpuCores: reqInt(),
-    requestedMemoryGiB: reqDbl(),
+    requesterTeam: reqStr(),
+    requestedNodeCount: reqInt(),
+    estimatedCostUsd: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -366,70 +469,13 @@ export const actionRejectWorkloadRequest = defineCreateObjectAction({
   objectType: objWorkloadRequest,
   apiName: "reject-workload-request",
   displayName: "Reject Workload Request",
-  description: "Rejects a pending workload request with an optional reason, preventing resource allocation.",
+  description: "Rejects a pending workload request, preventing further provisioning and recording the rejection rationale.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    requestTitle: reqStr(),
-    requestedCpuCores: reqInt(),
-    requestedMemoryGiB: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionGenerateCapacityForecast = defineCreateObjectAction({
-  objectType: objCapacityForecast,
-  apiName: "generate-capacity-forecast",
-  displayName: "Generate Capacity Forecast",
-  description: "Creates a new capacity forecast record based on historical demand patterns and current cluster utilization.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    forecastHorizon: reqStr(),
-    predictedDemandCpuCores: reqInt(),
-    predictedDemandMemoryGiB: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionUpdateClusterAllocation = defineCreateObjectAction({
-  objectType: objComputeCluster,
-  apiName: "update-cluster-allocation",
-  displayName: "Update Cluster Allocation",
-  description: "Updates the allocated CPU and memory figures on a compute cluster after a provisioning event.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    clusterName: reqStr(),
-    regionCode: reqStr(),
-    totalCpuCores: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionFlagOverbudgetCost = defineCreateObjectAction({
-  objectType: objCostAllocationRecord,
-  apiName: "flag-overbudget-cost",
-  displayName: "Flag Overbudget Cost",
-  description: "Marks a cost allocation record as overbudget when it exceeds the configured threshold.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    costCenterCode: reqStr(),
-    allocatedCostUsd: reqDbl(),
-    billingPeriod: reqStr(),
+    requesterTeam: reqStr(),
+    requestedNodeCount: reqInt(),
+    estimatedCostUsd: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -442,13 +488,70 @@ export const actionDeactivateResourcePolicy = defineCreateObjectAction({
   objectType: objResourcePolicy,
   apiName: "deactivate-resource-policy",
   displayName: "Deactivate Resource Policy",
-  description: "Deactivates an active resource policy, halting automated approval and quota enforcement.",
+  description: "Deactivates an active resource policy, setting isActive to false and halting governance enforcement.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     policyName: reqStr(),
-    maxCpuCoresPerRequest: reqInt(),
-    maxMemoryGiBperRequest: reqDbl(),
+    maxNodesPerRequest: reqInt(),
+    budgetCeilingUsd: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionFlagOverbudgetCost = defineCreateObjectAction({
+  objectType: objCostAllocationRecord,
+  apiName: "flag-overbudget-cost",
+  displayName: "Flag Overbudget Cost",
+  description: "Flags a cost allocation record as overbudget when actual cost exceeds the budgeted amount.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    actualCostUsd: reqDbl(),
+    budgetedCostUsd: reqDbl(),
+    isOverbudget: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionGenerateCapacityForecast = defineCreateObjectAction({
+  objectType: objCapacityForecast,
+  apiName: "generate-capacity-forecast",
+  displayName: "Generate Capacity Forecast",
+  description: "Generates a new capacity forecast for a compute cluster based on historical workload data and growth trends.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    forecastHorizonDays: reqInt(),
+    predictedPeakNodes: reqInt(),
+    predictedAverageUtilization: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionUpdateClusterAllocation = defineCreateObjectAction({
+  objectType: objComputeCluster,
+  apiName: "update-cluster-allocation",
+  displayName: "Update Cluster Allocation",
+  description: "Updates the allocated node count on a compute cluster to reflect current provisioning state.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    clusterName: reqStr(),
+    regionCode: reqStr(),
+    totalCapacityNodes: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

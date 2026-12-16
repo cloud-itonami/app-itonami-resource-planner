@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deactivateResourcePolicy {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    autoApprovalThreshold: {
-      displayName: 'AutoApprovalThreshold';
+    budgetCeilingUsd: {
+      displayName: 'BudgetCeilingUsd';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -23,8 +29,8 @@ export namespace deactivateResourcePolicy {
       nullable: false;
       type: 'timestamp';
     };
-    effectiveFrom: {
-      displayName: 'EffectiveFrom';
+    effectiveTimestamp: {
+      displayName: 'EffectiveTimestamp';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
@@ -59,22 +65,28 @@ export namespace deactivateResourcePolicy {
       nullable: true;
       type: 'boolean';
     };
-    maxCpuCoresPerRequest: {
-      displayName: 'MaxCpuCoresPerRequest';
+    maxNodesPerRequest: {
+      displayName: 'MaxNodesPerRequest';
       multiplicity: false;
       nullable: false;
       type: 'integer';
     };
-    maxMemoryGiBperRequest: {
-      displayName: 'MaxMemoryGiBperRequest';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
     };
     policyName: {
       displayName: 'PolicyName';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -92,14 +104,16 @@ export namespace deactivateResourcePolicy {
   };
 
   /**
-   * Deactivates an active resource policy, halting automated approval and quota enforcement.
+   * Deactivates an active resource policy, setting isActive to false and halting governance enforcement.
    */
   export interface Params {
-    readonly autoApprovalThreshold?: ActionParam.PrimitiveType<'double'> | null;
+    readonly budgetCeilingUsd: ActionParam.PrimitiveType<'double'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly effectiveFrom?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly effectiveTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -111,11 +125,13 @@ export namespace deactivateResourcePolicy {
 
     readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly maxCpuCoresPerRequest: ActionParam.PrimitiveType<'integer'>;
+    readonly maxNodesPerRequest: ActionParam.PrimitiveType<'integer'>;
 
-    readonly maxMemoryGiBperRequest: ActionParam.PrimitiveType<'double'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly policyName: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace deactivateResourcePolicy {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Deactivates an active resource policy, halting automated approval and quota enforcement.
+     * Deactivates an active resource policy, setting isActive to false and halting governance enforcement.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deactivateResourcePolicy.Params,
@@ -140,30 +156,32 @@ export namespace deactivateResourcePolicy {
 }
 
 /**
- * Deactivates an active resource policy, halting automated approval and quota enforcement.
+ * Deactivates an active resource policy, setting isActive to false and halting governance enforcement.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} [autoApprovalThreshold]
+ * @param {ActionParam.PrimitiveType<"double">} budgetCeilingUsd
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} [effectiveFrom]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [effectiveTimestamp]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"integer">} maxCpuCoresPerRequest
- * @param {ActionParam.PrimitiveType<"double">} maxMemoryGiBperRequest
+ * @param {ActionParam.PrimitiveType<"integer">} maxNodesPerRequest
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} policyName
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface deactivateResourcePolicy extends ActionDefinition<deactivateResourcePolicy.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deactivateResourcePolicy';
-    description: 'Deactivates an active resource policy, halting automated approval and quota enforcement.';
+    description: 'Deactivates an active resource policy, setting isActive to false and halting governance enforcement.';
     displayName: 'Deactivate Resource Policy';
     modifiedEntities: {
       ResourcePolicy: {

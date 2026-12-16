@@ -3,8 +3,30 @@ export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami
 export const ONTOLOGY_NAMESPACE = "cloud.itonami.itonamiresourceplanner" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiResourcePlanner" as const;
 export const ONTOLOGY_DISPLAY_NAME = "Itonami Resource Planner" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for planning, allocating, and tracking cloud compute resources across Itonami product workloads with capacity forecasting and cost governance." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
+export const ONTOLOGY_SUMMARY = "Ontology for planning, provisioning, and cost-allocating cloud compute resources across multi-tenant clusters with governed workload admission." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "itonamiResourcePlannerToRepositoryAnchor",
+    "fromObject": "ComputeCluster",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "itonamiResourcePlannerToCanonicalParent",
+    "fromObject": "ComputeCluster",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 3 as const;
 export const SDK_PACKAGE_NAME = "@itonami/itonami-resource-planner-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
@@ -17,12 +39,12 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "WorkloadRequest": "entityId",
   "ComputeCluster": "entityId",
-  "CapacityForecast": "entityId",
-  "CostAllocationRecord": "entityId",
+  "WorkloadRequest": "entityId",
+  "ProvisioningRun": "entityId",
   "ResourcePolicy": "entityId",
-  "ProvisioningRun": "entityId"
+  "CapacityForecast": "entityId",
+  "CostAllocationRecord": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
   "approve-workload-request": {
@@ -33,20 +55,20 @@ export const ACTION_BINDINGS = {
     "objectType": "WorkloadRequest",
     "primaryKey": "entityId"
   },
-  "generate-capacity-forecast": {
-    "objectType": "CapacityForecast",
-    "primaryKey": "entityId"
-  },
-  "update-cluster-allocation": {
-    "objectType": "ComputeCluster",
+  "deactivate-resource-policy": {
+    "objectType": "ResourcePolicy",
     "primaryKey": "entityId"
   },
   "flag-overbudget-cost": {
     "objectType": "CostAllocationRecord",
     "primaryKey": "entityId"
   },
-  "deactivate-resource-policy": {
-    "objectType": "ResourcePolicy",
+  "generate-capacity-forecast": {
+    "objectType": "CapacityForecast",
+    "primaryKey": "entityId"
+  },
+  "update-cluster-allocation": {
+    "objectType": "ComputeCluster",
     "primaryKey": "entityId"
   }
 } as const;

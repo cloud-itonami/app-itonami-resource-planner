@@ -11,22 +11,28 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace flagOverbudgetCost {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    allocatedCostUsd: {
-      displayName: 'AllocatedCostUsd';
+    actualCostUsd: {
+      displayName: 'ActualCostUsd';
       multiplicity: false;
       nullable: false;
       type: 'double';
     };
-    billingPeriod: {
-      displayName: 'BillingPeriod';
+    allocationTimestamp: {
+      displayName: 'AllocationTimestamp';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
+      nullable: true;
+      type: 'timestamp';
     };
-    costCenterCode: {
-      displayName: 'CostCenterCode';
+    budgetedCostUsd: {
+      displayName: 'BudgetedCostUsd';
       multiplicity: false;
       nullable: false;
+      type: 'double';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -59,17 +65,23 @@ export namespace flagOverbudgetCost {
       nullable: false;
       type: 'string';
     };
-    isOverBudget: {
-      displayName: 'IsOverBudget';
+    isOverbudget: {
+      displayName: 'IsOverbudget';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    recordedAt: {
-      displayName: 'RecordedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -83,17 +95,25 @@ export namespace flagOverbudgetCost {
       nullable: false;
       type: 'string';
     };
+    varianceUsd: {
+      displayName: 'VarianceUsd';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
   };
 
   /**
-   * Marks a cost allocation record as overbudget when it exceeds the configured threshold.
+   * Flags a cost allocation record as overbudget when actual cost exceeds the budgeted amount.
    */
   export interface Params {
-    readonly allocatedCostUsd: ActionParam.PrimitiveType<'double'>;
+    readonly actualCostUsd: ActionParam.PrimitiveType<'double'>;
 
-    readonly billingPeriod: ActionParam.PrimitiveType<'string'>;
+    readonly allocationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly costCenterCode: ActionParam.PrimitiveType<'string'>;
+    readonly budgetedCostUsd: ActionParam.PrimitiveType<'double'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,19 +125,23 @@ export namespace flagOverbudgetCost {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isOverBudget?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isOverbudget: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly recordedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly varianceUsd?: ActionParam.PrimitiveType<'double'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a cost allocation record as overbudget when it exceeds the configured threshold.
+     * Flags a cost allocation record as overbudget when actual cost exceeds the budgeted amount.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: flagOverbudgetCost.Params,
@@ -132,29 +156,32 @@ export namespace flagOverbudgetCost {
 }
 
 /**
- * Marks a cost allocation record as overbudget when it exceeds the configured threshold.
+ * Flags a cost allocation record as overbudget when actual cost exceeds the budgeted amount.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} allocatedCostUsd
- * @param {ActionParam.PrimitiveType<"string">} billingPeriod
- * @param {ActionParam.PrimitiveType<"string">} costCenterCode
+ * @param {ActionParam.PrimitiveType<"double">} actualCostUsd
+ * @param {ActionParam.PrimitiveType<"timestamp">} [allocationTimestamp]
+ * @param {ActionParam.PrimitiveType<"double">} budgetedCostUsd
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isOverBudget]
- * @param {ActionParam.PrimitiveType<"timestamp">} [recordedAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} isOverbudget
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"double">} [varianceUsd]
  */
 export interface flagOverbudgetCost extends ActionDefinition<flagOverbudgetCost.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'flagOverbudgetCost';
-    description: 'Marks a cost allocation record as overbudget when it exceeds the configured threshold.';
+    description: 'Flags a cost allocation record as overbudget when actual cost exceeds the budgeted amount.';
     displayName: 'Flag Overbudget Cost';
     modifiedEntities: {
       CostAllocationRecord: {

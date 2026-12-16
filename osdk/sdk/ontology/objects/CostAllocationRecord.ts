@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { WorkloadRequest } from './WorkloadRequest.js';
+import type { ProvisioningRun } from './ProvisioningRun.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,42 +17,51 @@ import type {
 
 export namespace CostAllocationRecord {
   export type PropertyKeys =
-    | 'allocatedCostUsd'
-    | 'billingPeriod'
-    | 'costCenterCode'
+    | 'actualCostUsd'
+    | 'allocationTimestamp'
+    | 'budgetedCostUsd'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isOverBudget'
-    | 'recordedAt'
+    | 'isOverbudget'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'varianceUsd';
 
   export interface Links {
-    readonly costRecords: WorkloadRequest.ObjectSet;
+    readonly producingProvisioningRun: $SingleLinkAccessor<ProvisioningRun>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AllocatedCostUsd'
+     *   display name: 'ActualCostUsd'
      */
-    readonly allocatedCostUsd: $PropType['double'] | undefined;
+    readonly actualCostUsd: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BillingPeriod'
+     *   display name: 'AllocationTimestamp'
      */
-    readonly billingPeriod: $PropType['string'] | undefined;
+    readonly allocationTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CostCenterCode'
+     *   display name: 'BudgetedCostUsd'
      */
-    readonly costCenterCode: $PropType['string'] | undefined;
+    readonly budgetedCostUsd: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +95,21 @@ export namespace CostAllocationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsOverBudget'
+     *   display name: 'IsOverbudget'
      */
-    readonly isOverBudget: $PropType['boolean'] | undefined;
+    readonly isOverbudget: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly recordedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,6 +122,12 @@ export namespace CostAllocationRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VarianceUsd'
+     */
+    readonly varianceUsd: $PropType['double'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +158,7 @@ export interface CostAllocationRecord extends $ObjectTypeDefinition {
     strictProps: CostAllocationRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CostAllocationRecord';
-    description: 'A record tracking the cloud resource cost attributed to a specific workload or product line.';
+    description: 'A record tracking cost allocation against a workload request, including actual spend and overbudget flags.';
     displayName: 'Cost Allocation Record';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface CostAllocationRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      costRecords: $ObjectMetadata.Link<WorkloadRequest, true>;
+      producingProvisioningRun: $ObjectMetadata.Link<ProvisioningRun, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,21 +182,27 @@ export interface CostAllocationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AllocatedCostUsd'
+       *   display name: 'ActualCostUsd'
        */
-      allocatedCostUsd: $PropertyDef<'double', 'nullable', 'single'>;
+      actualCostUsd: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BillingPeriod'
+       *   display name: 'AllocationTimestamp'
        */
-      billingPeriod: $PropertyDef<'string', 'nullable', 'single'>;
+      allocationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CostCenterCode'
+       *   display name: 'BudgetedCostUsd'
        */
-      costCenterCode: $PropertyDef<'string', 'nullable', 'single'>;
+      budgetedCostUsd: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +236,21 @@ export interface CostAllocationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsOverBudget'
+       *   display name: 'IsOverbudget'
        */
-      isOverBudget: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isOverbudget: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      recordedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,6 +263,12 @@ export interface CostAllocationRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VarianceUsd'
+       */
+      varianceUsd: $PropertyDef<'double', 'nullable', 'single'>;
     };
     rid: 'ri.CostAllocationRecord';
     status: 'ACTIVE';

@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace generateCapacityForecast {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     confidenceScore: {
       displayName: 'ConfidenceScore';
       multiplicity: false;
@@ -41,14 +47,14 @@ export namespace generateCapacityForecast {
       nullable: false;
       type: 'string';
     };
-    forecastHorizon: {
-      displayName: 'ForecastHorizon';
+    forecastHorizonDays: {
+      displayName: 'ForecastHorizonDays';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'integer';
     };
-    generatedAt: {
-      displayName: 'GeneratedAt';
+    generatedTimestamp: {
+      displayName: 'GeneratedTimestamp';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
@@ -59,23 +65,29 @@ export namespace generateCapacityForecast {
       nullable: false;
       type: 'string';
     };
-    predictedDemandCpuCores: {
-      displayName: 'PredictedDemandCpuCores';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    predictedAverageUtilization: {
+      displayName: 'PredictedAverageUtilization';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    predictedPeakNodes: {
+      displayName: 'PredictedPeakNodes';
       multiplicity: false;
       nullable: false;
       type: 'integer';
     };
-    predictedDemandMemoryGiB: {
-      displayName: 'PredictedDemandMemoryGiB';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
-    supplyGapRatio: {
-      displayName: 'SupplyGapRatio';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,9 +104,11 @@ export namespace generateCapacityForecast {
   };
 
   /**
-   * Creates a new capacity forecast record based on historical demand patterns and current cluster utilization.
+   * Generates a new capacity forecast for a compute cluster based on historical workload data and growth trends.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly confidenceScore?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
@@ -105,17 +119,19 @@ export namespace generateCapacityForecast {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly forecastHorizon: ActionParam.PrimitiveType<'string'>;
+    readonly forecastHorizonDays: ActionParam.PrimitiveType<'integer'>;
 
-    readonly generatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly generatedTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly predictedDemandCpuCores: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly predictedDemandMemoryGiB: ActionParam.PrimitiveType<'double'>;
+    readonly predictedAverageUtilization: ActionParam.PrimitiveType<'double'>;
 
-    readonly supplyGapRatio?: ActionParam.PrimitiveType<'double'> | null;
+    readonly predictedPeakNodes: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace generateCapacityForecast {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new capacity forecast record based on historical demand patterns and current cluster utilization.
+     * Generates a new capacity forecast for a compute cluster based on historical workload data and growth trends.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: generateCapacityForecast.Params,
@@ -140,30 +156,32 @@ export namespace generateCapacityForecast {
 }
 
 /**
- * Creates a new capacity forecast record based on historical demand patterns and current cluster utilization.
+ * Generates a new capacity forecast for a compute cluster based on historical workload data and growth trends.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"double">} [confidenceScore]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} forecastHorizon
- * @param {ActionParam.PrimitiveType<"timestamp">} [generatedAt]
+ * @param {ActionParam.PrimitiveType<"integer">} forecastHorizonDays
+ * @param {ActionParam.PrimitiveType<"timestamp">} [generatedTimestamp]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} predictedDemandCpuCores
- * @param {ActionParam.PrimitiveType<"double">} predictedDemandMemoryGiB
- * @param {ActionParam.PrimitiveType<"double">} [supplyGapRatio]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"double">} predictedAverageUtilization
+ * @param {ActionParam.PrimitiveType<"integer">} predictedPeakNodes
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface generateCapacityForecast extends ActionDefinition<generateCapacityForecast.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'generateCapacityForecast';
-    description: 'Creates a new capacity forecast record based on historical demand patterns and current cluster utilization.';
+    description: 'Generates a new capacity forecast for a compute cluster based on historical workload data and growth trends.';
     displayName: 'Generate Capacity Forecast';
     modifiedEntities: {
       CapacityForecast: {
